@@ -419,6 +419,20 @@ const leafTex=(()=>{const c=document.createElement('canvas');c.width=c.height=51
     g.fillStyle=q<.15?'#1d3d17':q<.75?`rgb(${40+r()*25|0},${95+r()*45|0},${28+r()*15|0})`:q<.93?`rgb(${80+r()*30|0},${140+r()*40|0},${45+r()*20|0})`:'#79ad45';
     for(const ox of [-512,0,512])for(const oy of [-512,0,512]){g.save();g.translate(x+ox,y+oy);g.rotate(a);g.beginPath();g.ellipse(0,0,rr,rr*.45,0,0,Math.PI*2);g.fill();g.restore();}}
   const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(2,2);return t;})();
+/* forest-print wallpaper and sheer lace textures */
+const forestTex=(()=>{const c=document.createElement('canvas');c.width=1024;c.height=1024;const g=c.getContext('2d');
+  const sky=g.createLinearGradient(0,0,0,1024);sky.addColorStop(0,'#cfd8c4');sky.addColorStop(.6,'#b9c6a8');sky.addColorStop(1,'#8fa27a');g.fillStyle=sky;g.fillRect(0,0,1024,1024);
+  let sd=7;const r=()=>{sd=(sd*16807)%2147483647;return sd/2147483647;};
+  [[.35,'rgba(110,100,86,.45)',14],[.6,'rgba(84,72,58,.7)',22],[.85,'rgba(58,48,38,.9)',32]].forEach(([k,col,w])=>{g.fillStyle=col;
+    for(let i=0;i<14;i++){const x=r()*1024,ww=w*(.6+r()*.8);g.fillRect(x,0,ww,1024);g.fillRect(x-1024,0,ww,1024);}});
+  for(let i=0;i<900;i++){const x=r()*1024,y=r()*560,rad=14+r()*46;const gg=Math.floor(90+r()*80),rr=Math.floor(40+r()*40);
+    g.fillStyle='rgba('+rr+','+gg+','+Math.floor(40+r()*30)+','+(.35+r()*.4)+')';g.beginPath();g.arc(x,y,rad,0,7);g.fill();}
+  for(let i=0;i<500;i++){const x=r()*1024,y=820+r()*204,rad=8+r()*26;g.fillStyle='rgba(60,'+Math.floor(110+r()*60)+',50,'+(.4+r()*.4)+')';g.beginPath();g.arc(x,y,rad,0,7);g.fill();}
+  const lg=g.createLinearGradient(0,0,1024,600);lg.addColorStop(0,'rgba(255,245,210,.25)');lg.addColorStop(1,'rgba(255,245,210,0)');g.fillStyle=lg;g.fillRect(0,0,1024,1024);
+  const t=new THREE.CanvasTexture(c);return t;})();
+const laceTex=(()=>{const c=document.createElement('canvas');c.width=128;c.height=8;const g=c.getContext('2d');
+  const gr=g.createLinearGradient(0,0,128,0);gr.addColorStop(0,'#f4f1ea');gr.addColorStop(.5,'#ffffff');gr.addColorStop(.75,'#e2ddd2');gr.addColorStop(1,'#f4f1ea');g.fillStyle=gr;g.fillRect(0,0,128,8);
+  return new THREE.CanvasTexture(c);})();
 function buildWalls(H){scene.remove(wallG);wallG=new THREE.Group();scene.add(wallG);
   const W2=[];SC.walls.forEach(([a,b,typ])=>{
     if(typ==='curt'&&a[0]>2&&b[0]>2){if(PAT==='B'&&a[1]>4){const dx=b[0]-a[0],dz=b[1]-a[1],L=Math.hypot(dx,dz);W2.push([a,[a[0]+dx/L*EXT.hillN,a[1]+dz/L*EXT.hillN],typ]);}return;}
@@ -450,10 +464,22 @@ function buildWalls(H){scene.remove(wallG);wallG=new THREE.Group();scene.add(wal
    const am=[0xc9cdd0,0xa4a9ad,0x7d8286,0xa4a9ad].map(c=>new THREE.MeshStandardMaterial({color:c,roughness:.35,metalness:.55}));
    const S0=1.2,S1=1.9;let k=0;for(let u=0;u<2900;u+=19){((u>=300&&u<2600)?[[0,S0],[S1,SW-.005]]:[[0,SW-.005]]).forEach(([y0,y1])=>arcSeg(u,Math.min(u+19,2900),.026+[0,.003,.006,.003][k%4],.006,y0,y1,am[k%4],wallG));k++;}
    for(let u=300;u<2600;u+=300)[[0,S0],[S1,SW-.005]].forEach(([y0,y1])=>arcSeg(u,Math.min(u+300,2600),.04,.004,y0,y1,am[2],wallG));[[0,300],[2600,2900]].forEach(([a0,a1])=>arcSeg(a0,a1,.04,.004,0,SW-.005,am[2],wallG));}
-  W2.forEach(([a,b,typ])=>{const dx=b[0]-a[0],dz=b[1]-a[1],L=Math.hypot(dx,dz);
-    const m=typ==='curt'?mat.curtain:(typ==='new'?mat.newWall:mat.alc);
-    const o=box(L,H,.12,m,(a[0]+b[0])/2,H/2,(a[1]+b[1])/2,wallG,false);o.rotation.y=Math.atan2(-dz,dx);
-    if(typ==='curt'){swag(a,b,H,.32);swag(a,b,H,.64);}});
+  W2.forEach(([a,b,typ])=>{const dx=b[0]-a[0],dz=b[1]-a[1],L=Math.hypot(dx,dz);const ry=Math.atan2(-dz,dx);
+    const lounge=(a[1]+b[1])/2>1.5;
+    if(typ==='curt'||(typ==='new'&&lounge)){
+      /* lounge walls: forest-print wallpaper; south wall: sheer lace (floor to ceiling) in front of it */
+      const t=forestTex.clone();t.needsUpdate=true;t.wrapS=THREE.RepeatWrapping;t.repeat.set(Math.max(.3,L/2.6),1);
+      const fm=new THREE.MeshStandardMaterial({map:t,roughness:.9});
+      const o=box(L,H,.12,fm,(a[0]+b[0])/2,H/2,(a[1]+b[1])/2,wallG,false);o.rotation.y=ry;
+      if(typ==='curt'){
+        const mid=new THREE.Vector2((a[0]+b[0])/2,(a[1]+b[1])/2),n=new THREE.Vector2(-dz/L,dx/L);if(n.dot(mid)>0)n.negate();
+        const lt=laceTex.clone();lt.needsUpdate=true;lt.wrapS=THREE.RepeatWrapping;lt.repeat.set(L/.5,1);
+        const lm=new THREE.MeshStandardMaterial({map:lt,transparent:true,opacity:.55,roughness:1,side:THREE.DoubleSide,depthWrite:false});
+        const p=new THREE.Mesh(new THREE.PlaneGeometry(L,H-.02),lm);p.position.set(mid.x+n.x*.16,H/2,mid.y+n.y*.16);p.rotation.y=ry;wallG.add(p);
+        swag(a,b,H,.32);}
+      return;}
+    const m=typ==='new'?mat.newWall:mat.alc;
+    const o=box(L,H,.12,m,(a[0]+b[0])/2,H/2,(a[1]+b[1])/2,wallG,false);o.rotation.y=ry;});
   SC.cols.forEach(c=>{const cy=new THREE.Mesh(new THREE.CylinderGeometry(c[2],c[2],H,32),mat.wall);cy.position.set(c[0],H/2,c[1]);cy.castShadow=true;wallG.add(cy);});
   const[d0,d1]=SC.door;const ddx=d1[0]-d0[0],ddz=d1[1]-d0[1],dL=Math.hypot(ddx,ddz);const dr=box(dL-.02,2.1,.05,mat.door,(d0[0]+d1[0])/2,1.05,(d0[1]+d1[1])/2,wallG);dr.rotation.y=Math.atan2(-ddz,ddx);}
 /* ---------- locker bank builder (faces +z, front at z=0) ---------- */
