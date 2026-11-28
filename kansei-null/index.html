@@ -428,17 +428,28 @@ function buildWalls(H){scene.remove(wallG);wallG=new THREE.Group();scene.add(wal
   const SW=EXT.sw;for(let u=2963;u<8420;u+=350)arcSeg(u,Math.min(u+350,8420),.474,.1,0,SW-.01,gwm,wallG);
   {const c=SC.cols[0];const cw=new THREE.Mesh(new THREE.CylinderGeometry(c[2]+.05,c[2]+.05,SW-.01,28,1,true),gwm);cw.position.set(c[0],(SW-.01)/2,c[1]);wallG.add(cw);}
   for(let u=0;u<EXT.uf;u+=400){const u1=Math.min(u+400,EXT.uf);arcSeg(u,u1,0,.574,SW,SW+.02,mat.ceiling,wallG);if(H<SW)arcSeg(u,u1,.564,.02,H,SW,mat.ceiling,wallG);}
-  {/* hanging greenery screen over the hill zone (adopted plan 2) */
-   const hm=new THREE.MeshStandardMaterial({color:0xffffff,roughness:1,map:leafTex,side:THREE.DoubleSide});let sd=21;const rnd=()=>{sd=(sd*16807)%2147483647;return sd/2147483647;};
-   let t=40;
-   while(t<2880){[.16,.30].forEach((inw,row)=>{const L=rnd()>.2?1.2+rnd()*.4:.8+rnd()*.3,w=.05+rnd()*.03;
-       const q=arcPt(t+row*35,inw+.024),q2=arcPt(t+row*35+10,inw+.024);
-       const m=box(w,L,.05,hm,q[0],SW-L/2,q[1],wallG,false);m.rotation.y=Math.atan2(-(q2[1]-q[1]),q2[0]-q[0]);});t+=40+rnd()*20;}
+  {/* green curtain: separate hanging vines with gaps, behind the aluminium panel slot */
+   let sd=21;const rnd=()=>{sd=(sd*16807)%2147483647;return sd/2147483647;};
+   const stemM=new THREE.MeshStandardMaterial({color:0x2f4a22,roughness:1});
+   const cols=[0x3e7a30,0x4f8f3a,0x2f6526,0x5c9a45];
+   const leaves=[];const stems=[];let t=40;
+   while(t<2880){[.16,.30].forEach((inw,row)=>{const L=rnd()>.2?1.25+rnd()*.4:.8+rnd()*.3;
+       const q=arcPt(t+row*45,inw+.024),q2=arcPt(t+row*45+10,inw+.024);const ry=Math.atan2(-(q2[1]-q[1]),q2[0]-q[0]);
+       stems.push([q[0],SW-L/2,q[1],L,ry]);
+       for(let y=SW-.08;y>SW-L+.03;y-=.06+rnd()*.03)leaves.push([q[0]+(rnd()-.5)*.07*Math.cos(ry),y,q[1]-(rnd()-.5)*.07*Math.sin(ry),ry+(rnd()-.5)*1.2,(rnd()-.5)*1.0,cols[Math.floor(rnd()*4)]]);});
+     t+=85+rnd()*35;}
+   const dm=new THREE.Object3D();
+   const sg=new THREE.BoxGeometry(.012,1,.012);const si=new THREE.InstancedMesh(sg,stemM,stems.length);
+   stems.forEach(([x,y,z,L,ry],n)=>{dm.position.set(x,y,z);dm.rotation.set(0,ry,0);dm.scale.set(1,L,1);dm.updateMatrix();si.setMatrixAt(n,dm.matrix);});wallG.add(si);
+   const lg=new THREE.BoxGeometry(.065,.042,.012);const lm=new THREE.MeshStandardMaterial({color:0xffffff,roughness:.9});
+   const li=new THREE.InstancedMesh(lg,lm,leaves.length);const cc=new THREE.Color();
+   leaves.forEach(([x,y,z,ry,rz,c],n)=>{dm.position.set(x,y,z);dm.rotation.set(0,ry,rz);dm.scale.set(1,1,1);dm.updateMatrix();li.setMatrixAt(n,dm.matrix);li.setColorAt(n,cc.setHex(c));});
+   li.castShadow=true;wallG.add(li);
    for(let u=0;u<2900;u+=400)arcSeg(u,Math.min(u+400,2900),.144,.26,SW-.05,SW-.01,mat.lock,wallG);}
   {/* corrugated aluminium panel behind the glass over the hill zone, slot 1,200-1,900 */
    const am=[0xc9cdd0,0xa4a9ad,0x7d8286,0xa4a9ad].map(c=>new THREE.MeshStandardMaterial({color:c,roughness:.35,metalness:.55}));
-   const S0=1.2,S1=1.9;let k=0;for(let u=0;u<2900;u+=19){[[0,S0],[S1,SW-.005]].forEach(([y0,y1])=>arcSeg(u,Math.min(u+19,2900),.026+[0,.003,.006,.003][k%4],.006,y0,y1,am[k%4],wallG));k++;}
-   for(let u=0;u<2900;u+=300)[[0,S0],[S1,SW-.005]].forEach(([y0,y1])=>arcSeg(u,Math.min(u+300,2900),.04,.004,y0,y1,am[2],wallG));}
+   const S0=1.2,S1=1.9;let k=0;for(let u=0;u<2900;u+=19){((u>=300&&u<2600)?[[0,S0],[S1,SW-.005]]:[[0,SW-.005]]).forEach(([y0,y1])=>arcSeg(u,Math.min(u+19,2900),.026+[0,.003,.006,.003][k%4],.006,y0,y1,am[k%4],wallG));k++;}
+   for(let u=300;u<2600;u+=300)[[0,S0],[S1,SW-.005]].forEach(([y0,y1])=>arcSeg(u,Math.min(u+300,2600),.04,.004,y0,y1,am[2],wallG));[[0,300],[2600,2900]].forEach(([a0,a1])=>arcSeg(a0,a1,.04,.004,0,SW-.005,am[2],wallG));}
   W2.forEach(([a,b,typ])=>{const dx=b[0]-a[0],dz=b[1]-a[1],L=Math.hypot(dx,dz);
     const m=typ==='curt'?mat.curtain:(typ==='new'?mat.newWall:mat.alc);
     const o=box(L,H,.12,m,(a[0]+b[0])/2,H/2,(a[1]+b[1])/2,wallG,false);o.rotation.y=Math.atan2(-dz,dx);
