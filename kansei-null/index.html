@@ -670,14 +670,33 @@ for(let x=-3.5;x<=3.5;x+=1.6)for(let z=-5.5;z<=3;z+=1.6){if(!inPoly(x,z))continu
 /* recessed ceiling over the monument: hole cut in the ceiling, box up to CH3,500 */
 const RECESS=3.5;
 const recess=new THREE.Group();recess.rotation.y=SC.mon.th;scene.add(recess);
+/* mirror finish (walls + top) via a cube camera, cove lighting hidden behind a ledge at the rim */
+const cubeRT=new THREE.WebGLCubeRenderTarget(256,{generateMipmaps:true,minFilter:THREE.LinearMipmapLinearFilter});
+const cubeCam=new THREE.CubeCamera(.05,40,cubeRT);scene.add(cubeCam);
+const mirrorM=new THREE.MeshStandardMaterial({color:0xe4ebef,metalness:1,roughness:.05,envMap:cubeRT.texture,side:THREE.DoubleSide});
+const coveTex=(()=>{const c=document.createElement('canvas');c.width=4;c.height=256;const g=c.getContext('2d');const gr=g.createLinearGradient(0,256,0,0);
+  gr.addColorStop(0,'rgba(255,214,140,0.85)');gr.addColorStop(.35,'rgba(255,224,170,0.35)');gr.addColorStop(1,'rgba(255,230,180,0.08)');g.fillStyle=gr;g.fillRect(0,0,4,256);
+  const t=new THREE.CanvasTexture(c);return t;})();
+const coveM=new THREE.MeshBasicMaterial({map:coveTex,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide});
+const coveLED=new THREE.MeshStandardMaterial({color:0xffd08a,emissive:0xffc070,emissiveIntensity:2.2});
+let needCube=0,recessCh=2.6;
 function buildRecess(ch){while(recess.children.length)recess.remove(recess.children[0]);
-  const w=SC.mon.w+.4,l=SC.mon.l+.4,h=RECESS-ch,ym=(RECESS+ch)/2;if(h<=0)return;
-  const dark=M(0x141517,{roughness:.95,side:THREE.DoubleSide});
-  box(w,h,.02,dark,0,ym,l/2,recess,false);box(w,h,.02,dark,0,ym,-l/2,recess,false);
-  box(.02,h,l,dark,w/2,ym,0,recess,false);box(.02,h,l,dark,-w/2,ym,0,recess,false);
-  box(w,.02,l,dark,0,RECESS,0,recess,false);
-  [l/2-.03,-l/2+.03].forEach(z=>{box(w-.06,.015,.015,mat.strip,0,ch+.02,z,recess,false);box(w-.06,.015,.015,mat.strip,0,RECESS-.03,z,recess,false);});
-  [w/2-.03,-w/2+.03].forEach(x=>{box(.015,.015,l-.06,mat.strip,x,ch+.02,0,recess,false);box(.015,.015,l-.06,mat.strip,x,RECESS-.03,0,recess,false);});
+  const w=SC.mon.w+.4,l=SC.mon.l+.4,h=RECESS-ch,ym=(RECESS+ch)/2;if(h<=0)return;recessCh=ch;
+  box(w,h,.02,mirrorM,0,ym,l/2,recess,false);box(w,h,.02,mirrorM,0,ym,-l/2,recess,false);
+  box(.02,h,l,mirrorM,w/2,ym,0,recess,false);box(.02,h,l,mirrorM,-w/2,ym,0,recess,false);
+  box(w,.02,l,mirrorM,0,RECESS,0,recess,false);
+  const led=.14,lip=.09;
+  /* ledge + lip (幕板) along the rim, LED strip hidden behind the lip, light washing up the mirror walls */
+  [[0,l/2,w,1],[0,-l/2,w,-1]].forEach(([x,z,len,sg])=>{
+    box(len,.02,led,mat.ceiling,0,ch+.01,z-sg*led/2,recess,false);box(len,lip,.02,mat.ceiling,0,ch+lip/2,z-sg*led,recess,false);
+    box(len-.1,.018,.025,coveLED,0,ch+.035,z-sg*.05,recess,false);
+    const p=new THREE.Mesh(new THREE.PlaneGeometry(len,h),coveM);p.position.set(0,ym,z-sg*.03);recess.add(p);});
+  [[w/2,0,l,1],[-w/2,0,l,-1]].forEach(([x,z,len,sg])=>{
+    box(led,.02,len,mat.ceiling,x-sg*led/2,ch+.01,0,recess,false);box(.02,lip,len,mat.ceiling,x-sg*led,ch+lip/2,0,recess,false);
+    box(.025,.018,len-.1,coveLED,x-sg*.05,ch+.035,0,recess,false);
+    const p=new THREE.Mesh(new THREE.PlaneGeometry(len,h),coveM);p.rotation.y=Math.PI/2;p.position.set(x-sg*.03,ym,0);recess.add(p);});
+  [[w/2-.2,0],[-w/2+.2,0],[0,l/2-.2],[0,-l/2+.2]].forEach(([x,z])=>{const pl=new THREE.PointLight(0xffd59a,.5,2.6,2);pl.position.set(x,ch+.25,z);recess.add(pl);});
+  needCube=3;
   recess.visible=ceilG.visible;}
 // cut the hole: rebuild the ceiling shape with a hole
 {const c=Math.cos(SC.mon.th),s_=Math.sin(SC.mon.th),hw=(SC.mon.w+.4)/2,hl=(SC.mon.l+.4)/2;
@@ -759,6 +778,7 @@ const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 (function loop(){requestAnimationFrame(loop);
   if(anim){anim.k=Math.min(1,anim.k+(reduce?1:.045));const e=1-Math.pow(1-anim.k,3);
     camera.position.lerpVectors(anim.p0,anim.p1,e);controls.target.lerpVectors(anim.t0,anim.t1,e);if(anim.k>=1)anim=null;}
+  if(needCube>0&&--needCube===0){const v=recess.visible;recess.visible=false;cubeCam.position.set(0,(recessCh+RECESS)/2-.2,0);cubeCam.update(renderer,scene);recess.visible=v;}
   controls.update();renderer.render(scene,camera);})();
 })();
 </script>
