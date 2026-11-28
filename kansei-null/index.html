@@ -666,7 +666,7 @@ person(-0.3782,4.0354,Math.PI,{sit:.40,recline:.5,top:0x7a8a6a,bottom:0x3a3530,s
 const ceilG=new THREE.Group();scene.add(ceilG);
 const ceil=new THREE.Mesh(new THREE.ShapeGeometry(shp),mat.ceiling);ceil.rotation.x=-Math.PI/2;ceilG.add(ceil);
 const inPoly=(x,z)=>{let c=false;const P=SC.floor;for(let i=0,j=P.length-1;i<P.length;j=i++){const[xi,zi]=P[i],[xj,zj]=P[j];if((zi>z)!==(zj>z)&&x<(xj-xi)*(z-zi)/(zj-zi)+xi)c=!c;}return c;};
-for(let x=-3.5;x<=3.5;x+=1.6)for(let z=-5.5;z<=3;z+=1.6){if(!inPoly(x,z))continue;const d=new THREE.Mesh(new THREE.CircleGeometry(.06,20),new THREE.MeshBasicMaterial({color:0xfff2dc}));d.rotation.x=Math.PI/2;d.position.set(x,-.002,z);ceilG.add(d);}
+for(let x=-3.5;x<=3.5;x+=1.6)for(let z=-5.5;z<=3;z+=1.6){if(!inPoly(x,z))continue;{const c=Math.cos(SC.mon.th),s_=Math.sin(SC.mon.th),lx=x*c-z*s_,lz=x*s_+z*c;if(Math.abs(lx)<(SC.mon.w+1.2)/2&&Math.abs(lz)<(SC.mon.l+1.2)/2)continue;}const d=new THREE.Mesh(new THREE.CircleGeometry(.06,20),new THREE.MeshBasicMaterial({color:0xfff2dc}));d.rotation.x=Math.PI/2;d.position.set(x,-.002,z);ceilG.add(d);}
 /* recessed ceiling over the monument: hole cut in the ceiling, box up to CH3,500 */
 const RECESS=3.5;
 const recess=new THREE.Group();recess.rotation.y=SC.mon.th;scene.add(recess);
@@ -681,7 +681,7 @@ const coveM=new THREE.MeshBasicMaterial({map:coveTex,transparent:true,blending:T
 const coveLED=new THREE.MeshStandardMaterial({color:0xffd08a,emissive:0xffc070,emissiveIntensity:2.2});
 let needCube=0,recessCh=2.6;
 function buildRecess(ch){while(recess.children.length)recess.remove(recess.children[0]);
-  const w=SC.mon.w+.4,l=SC.mon.l+.4,h=RECESS-ch,ym=(RECESS+ch)/2;if(h<=0)return;recessCh=ch;
+  const w=SC.mon.w+1.0,l=SC.mon.l+1.0,h=RECESS-ch,ym=(RECESS+ch)/2;if(h<=0)return;recessCh=ch;
   box(w,h,.02,mirrorM,0,ym,l/2,recess,false);box(w,h,.02,mirrorM,0,ym,-l/2,recess,false);
   box(.02,h,l,mirrorM,w/2,ym,0,recess,false);box(.02,h,l,mirrorM,-w/2,ym,0,recess,false);
   box(w,.02,l,mirrorM,0,RECESS,0,recess,false);
@@ -699,7 +699,7 @@ function buildRecess(ch){while(recess.children.length)recess.remove(recess.child
   needCube=3;
   recess.visible=ceilG.visible;}
 // cut the hole: rebuild the ceiling shape with a hole
-{const c=Math.cos(SC.mon.th),s_=Math.sin(SC.mon.th),hw=(SC.mon.w+.4)/2,hl=(SC.mon.l+.4)/2;
+{const c=Math.cos(SC.mon.th),s_=Math.sin(SC.mon.th),hw=(SC.mon.w+1.0)/2,hl=(SC.mon.l+1.0)/2;
  const pts=[[-hw,-hl],[hw,-hl],[hw,hl],[-hw,hl]].map(([x,z])=>new THREE.Vector2(x*c+z*s_,-(-x*s_+z*c)));
  const sh2=new THREE.Shape(EXT.cfp.map(p=>new THREE.Vector2(p[0],-p[1])));sh2.holes.push(new THREE.Path(pts.reverse()));
  ceil.geometry.dispose();ceil.geometry=new THREE.ShapeGeometry(sh2);}
