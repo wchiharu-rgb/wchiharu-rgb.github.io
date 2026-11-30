@@ -462,10 +462,10 @@ function buildWalls(H){scene.remove(wallG);wallG=new THREE.Group();scene.add(wal
    for(let u=0;u<2900;u+=400)arcSeg(u,Math.min(u+400,2900),.144,.26,SW-.05,SW-.01,mat.lock,wallG);}
   {/* corrugated aluminium panel behind the glass over the hill zone, slot 1,200-1,900 */
    const am=[0xc9cdd0,0xa4a9ad,0x7d8286,0xa4a9ad].map(c=>new THREE.MeshStandardMaterial({color:c,roughness:.35,metalness:.55}));
-   const S0=1.2,S1=1.9;let k=0;for(let u=0;u<2900;u+=19){((u>=300&&u<2600)?[[0,S0],[S1,SW-.005]]:[[0,SW-.005]]).forEach(([y0,y1])=>arcSeg(u,Math.min(u+19,2900),-.05+[0,.003,.006,.003][k%4],.006,y0,y1,am[k%4],wallG));k++;}
+   const S0=1.2,S1=1.9;let k=0;for(let u=0;u<2900;u+=19){((u>=300&&u<2600)?[[0,S0],[S1,SW-.005]]:[[0,SW-.005]]).forEach(([y0,y1])=>{arcSeg(u,Math.min(u+19,2900),-.05+[0,.003,.006,.003][k%4],.006,y0,y1,am[k%4],wallG);arcSeg(u,Math.min(u+19,2900),.111-[0,.003,.006,.003][k%4],.006,y0,y1,am[k%4],wallG);});k++;}
    const wb=new THREE.MeshStandardMaterial({color:0xd9d4ca,roughness:.9}),wf=new THREE.MeshStandardMaterial({color:0x2a2d30,roughness:.6});
-   for(let u=300;u<2600;u+=300)[[0,S0],[S1,SW-.005]].forEach(([y0,y1])=>{arcSeg(u,Math.min(u+300,2600),-.035,.14,y0,y1,am[2],wallG);arcSeg(u,Math.min(u+300,2600),.105,.015,y0,y1,wb,wallG);});
-   [[0,300],[2600,2900]].forEach(([a0,a1])=>{arcSeg(a0,a1,-.035,.14,0,SW-.005,am[2],wallG);arcSeg(a0,a1,.105,.015,0,SW-.005,wb,wallG);});
+   for(let u=300;u<2600;u+=300)[[0,S0],[S1,SW-.005]].forEach(([y0,y1])=>{arcSeg(u,Math.min(u+300,2600),-.035,.14,y0,y1,am[2],wallG);});
+   [[0,300],[2600,2900]].forEach(([a0,a1])=>{arcSeg(a0,a1,-.035,.14,0,SW-.005,am[2],wallG);});
    for(let u=300;u<2600;u+=300){arcSeg(u,Math.min(u+300,2600),-.05,.17,S0-.025,S0,wf,wallG);arcSeg(u,Math.min(u+300,2600),-.05,.17,S1,S1+.025,wf,wallG);}
    [300,2600].forEach(ue=>arcSeg(ue-12,ue+12,-.05,.17,S0,S1,wf,wallG));}
   W2.forEach(([a,b,typ])=>{const dx=b[0]-a[0],dz=b[1]-a[1],L=Math.hypot(dx,dz);const ry=Math.atan2(-dz,dx);
