@@ -664,7 +664,7 @@ function chair(px,pz,rot){const g=new THREE.Group();g.position.set(px,0,pz);g.ro
   [[-1,-1],[-1,1],[1,-1],[1,1]].forEach(([sx,sz])=>box(.035,.23,.035,M(0x7a5a3e),sx*.28,.115,sz*.3,g));}
 SC.chairs.forEach(c=>chair(c.p[0],c.p[1],c.rot));
 /* side tables A-C (white oak, oval 460x360, H420) + outlets C1-C5 hidden in the plinth recess */
-{const oak=M(0xc9a274,{roughness:.55}),oak2=M(0xb48c5e,{roughness:.6}),stl=M(0x2a2a2a,{roughness:.5,metalness:.6}),pl=M(0x2b2d30,{roughness:.6});
+{const oak=new THREE.MeshStandardMaterial({color:0xffffff,map:WOOD,roughness:.6,metalness:0}),oak2=new THREE.MeshStandardMaterial({color:0xffffff,map:WOOD2,roughness:.65,metalness:0}),stl=M(0x2a2a2a,{roughness:.5,metalness:.6}),pl=M(0x2b2d30,{roughness:.6});
  const ov=(sx,sz,h,y,m,x,z)=>{const o=new THREE.Mesh(new THREE.CylinderGeometry(.5,.5,h,40),m);o.scale.set(sx,1,sz);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;scene.add(o);};
  [[1.8897,2.7533,1.9112,3.0733],[0.9432,2.805,0.9647,3.125],[-0.1454,2.9754,-0.1238,3.2954]].forEach(([x,z,ox,oz])=>{
    ov(.46,.36,.03,.405,oak,x,z);ov(.13,.10,.351,.2145,oak2,x,z);ov(.30,.23,.03,.024,oak,x,z);ov(.26,.19,.009,.0045,stl,x,z);
