@@ -335,13 +335,13 @@ function woodTex(base,seed){const c=document.createElement('canvas');c.width=256
   for(let i=0;i<140;i++){const X=rnd()*256,w=.6+rnd()*2.2,a=.04+rnd()*.09;x.strokeStyle=rnd()>.5?'rgba(60,40,25,'+a+')':'rgba(255,240,220,'+a*.8+')';
     x.lineWidth=w;x.beginPath();x.moveTo(X,0);for(let y=0;y<=512;y+=32)x.lineTo(X+Math.sin(y*.012+i)*3*rnd(),y);x.stroke();}
   const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=4;if(THREE.sRGBEncoding)t.encoding=THREE.sRGBEncoding;return t;}
-const WOOD=woodTex('#8c8178',11),WOOD2=woodTex('#70675f',23);
+const WOOD=woodTex('#b48f60',11),WOOD2=woodTex('#8a6c48',23);
 function numTex(n){const c=document.createElement('canvas');c.width=96;c.height=48;const x=c.getContext('2d');
   x.fillStyle='#2a2522';x.font='600 30px Helvetica,Arial,sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(String(n),48,26);
   const t=new THREE.CanvasTexture(c);if(THREE.sRGBEncoding)t.encoding=THREE.sRGBEncoding;return t;}
 let LOCKNO=100;
 const mat={
-  floor:M(0x8f8a82,{roughness:.55}),
+  floor:M(0xffffff,{roughness:.55}),
   wall:M(0xcfc8bb,{roughness:.9}),
   steel:M(0x1b1d1f,{roughness:.38,metalness:.75}),
   locker:new THREE.MeshStandardMaterial({color:0xffffff,map:WOOD,roughness:.72,metalness:0}),
@@ -366,8 +366,8 @@ function box(w,h,d,m,x=0,y=0,z=0,parent=scene,shadow=true){
 function curtainTex(){const c=document.createElement('canvas');c.width=512;c.height=8;const g=c.getContext('2d');
   for(let i=0;i<512;i++){const v=200+Math.sin(i/512*Math.PI*48)*28+Math.sin(i*1.7)*4;g.fillStyle=`rgb(${v|0},${(v*.95)|0},${(v*.88)|0})`;g.fillRect(i,0,1,8);}
   const t=new THREE.CanvasTexture(c);t.wrapS=THREE.RepeatWrapping;t.encoding=THREE.sRGBEncoding;return t;}
-function floorTex(){const c=document.createElement('canvas');c.width=c.height=512;const g=c.getContext('2d');g.fillStyle='#8c8780';g.fillRect(0,0,512,512);
-  for(let i=0;i<5000;i++){const s=Math.random()*3+.5;const v=110+Math.random()*120|0;g.fillStyle=`rgba(${v},${v-4},${v-10},.55)`;g.fillRect(Math.random()*512,Math.random()*512,s,s);}
+function floorTex(){const c=document.createElement('canvas');c.width=c.height=512;const g=c.getContext('2d');g.fillStyle='#cdc1aa';g.fillRect(0,0,512,512);
+  for(let i=0;i<5000;i++){const s=Math.random()*3+.5;const v=170+Math.random()*70|0;g.fillStyle=`rgba(${v},${v-8},${v-22},.35)`;g.fillRect(Math.random()*512,Math.random()*512,s,s);}
   const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(5,3);t.encoding=THREE.sRGBEncoding;return t;}
 function screenTex(title,sub){const c=document.createElement('canvas');c.width=1024;c.height=600;const g=c.getContext('2d');
   const gr=g.createLinearGradient(0,0,1024,600);gr.addColorStop(0,'#0f2b4a');gr.addColorStop(1,'#1b5b7a');g.fillStyle=gr;g.fillRect(0,0,1024,600);
