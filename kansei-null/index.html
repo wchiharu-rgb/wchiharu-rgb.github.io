@@ -590,6 +590,14 @@ SC.banks.forEach(bk=>{
     const k=new THREE.Mesh(new THREE.PlaneGeometry(.22,.32),new THREE.MeshBasicMaterial({map:screenTex('PAY','精算機'),toneMapped:false}));
     k.position.set(x,PL+RH*2.2,.032);B.g.add(k);}
 });
+/* ---------- rounded dark-wood end caps on the exposed ends of the wall lockers ---------- */
+{const wal=new THREE.MeshStandardMaterial({color:0x6b5444,map:WOOD2,roughness:.55,metalness:0});
+ const CAPS={1:['s'],2:['s','e'],3:['s','e'],4:['s','e']};
+ Object.keys(CAPS).forEach(i=>{const bk=SC.banks[i];const g=new THREE.Group();g.position.set(bk.o[0],0,bk.o[1]);g.rotation.y=bk.th;scene.add(g);
+  const W=bk.cols*CW;
+  CAPS[i].forEach(e=>{const h=((i==2&&e=='e')||(i==3&&e=='s'))?.06:.12;const c=DEP+.025,zc=(.025-DEP)/2,R=(c*c/4+h*h)/(2*h),a=Math.asin(c/2/R);
+   const pts=[];for(let k=0;k<=24;k++){const t=-a+2*a*k/24;const x=(R-h)-R*Math.cos(t);pts.push([e=='s'?x:W-x,zc+R*Math.sin(t)]);}
+   prismJS(pts,0,2.6,wal,g);});});}
 /* ---------- lounge furniture & people ---------- */
 function sofa(x,z,ry){const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=ry;scene.add(g);
   box(1.8,.42,.85,mat.sofa,0,.21,0,g);box(1.8,.38,.2,mat.sofa,0,.6,-.33,g);box(.18,.25,.85,mat.sofa,-.81,.55,0,g);box(.18,.25,.85,mat.sofa,.81,.55,0,g);
