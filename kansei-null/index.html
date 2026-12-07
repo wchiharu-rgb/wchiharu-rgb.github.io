@@ -584,7 +584,7 @@ SC.banks.forEach(bk=>{
   const B=bank(bk.cols,3,scene,(c,r)=>c===bk.pay&&r>0);
   B.g.position.set(bk.o[0],0,bk.o[1]);B.g.rotation.y=bk.th;
   const f=box(B.W,1,DEP,mat.locker,B.W/2,0,-DEP/2+.01,B.g);f.userData.fill=true;FILLS.push(f);   // panel from the top of the lockers to the ceiling
-  box(B.W,PL-.01,.02,mat.carcass,B.W/2,PL/2,-.04,B.g,false);
+  box(B.W,PL-.01,.02,mat.locker,B.W/2,PL/2,-.04,B.g,false);
   if(bk.pay>=0){const x=bk.pay*CW+CW/2;
     box(CW-.02,2*RH-.02,.03,mat.steel,x,PL+2*RH,.015,B.g);
     const k=new THREE.Mesh(new THREE.PlaneGeometry(.22,.32),new THREE.MeshBasicMaterial({map:screenTex('PAY','精算機'),toneMapped:false}));
@@ -735,7 +735,7 @@ function buildRecess(ch){while(recess.children.length)recess.remove(recess.child
  ceil.geometry.dispose();ceil.geometry=new THREE.ShapeGeometry(sh2);}
 ceilG.visible=false;
 /* filler wall over the column between B1 and B2 (locker finish up to the ceiling) + back-lit mirror */
-{const P=[[-2.7748,-1.0527],[-3.266,-0.9595],[-3.2489,-0.7189],[-3.2212,-0.1107],[-3.2212,-0.0277],[-2.9309,-0.0277]];let fill=prismJS(P,PL,2.6,mat.locker,scene);prismJS(P,0,PL,mat.carcass,scene);
+{const P=[[-2.7748,-1.0527],[-3.266,-0.9595],[-3.2489,-0.7189],[-3.2212,-0.1107],[-3.2212,-0.0277],[-2.9309,-0.0277]];let fill=prismJS(P,PL,2.6,mat.locker,scene);prismJS(P,0,PL,mat.locker,scene);
  const a=[-2.7748, -1.0527],b=[-2.9309, -0.0277],dx=b[0]-a[0],dz=b[1]-a[1],L=Math.hypot(dx,dz),g=new THREE.Group();g.position.set((a[0]+b[0])/2,0,(a[1]+b[1])/2);g.rotation.y=Math.atan2(-dz,dx);scene.add(g);
  const s=-1,mw=L-.24,mh=1.75,mz=.25+mh/2;
  const led=new THREE.MeshStandardMaterial({color:0xffd08a,emissive:0xffc070,emissiveIntensity:1.6});
