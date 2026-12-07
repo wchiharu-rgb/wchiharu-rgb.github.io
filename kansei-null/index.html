@@ -337,10 +337,11 @@ function woodTex(base,seed){const c=document.createElement('canvas');c.width=256
   const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=4;if(THREE.sRGBEncoding)t.encoding=THREE.sRGBEncoding;return t;}
 const WOOD=woodTex('#b48f60',11),WOOD2=woodTex('#8a6c48',23);
 function numTex(n){const c=document.createElement('canvas');c.width=96;c.height=48;const x=c.getContext('2d');
-  x.fillStyle='#2a2522';x.font='600 30px Helvetica,Arial,sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(String(n),48,26);
+  x.fillStyle='#1d2124';x.font='600 30px Helvetica,Arial,sans-serif';x.textAlign='left';x.textBaseline='middle';x.fillText(String(n),4,26);
   const t=new THREE.CanvasTexture(c);if(THREE.sRGBEncoding)t.encoding=THREE.sRGBEncoding;return t;}
 let LOCKNO=100;
 const mat={
+  silver:M(0x8a8d90,{roughness:.35,metalness:.6}),
   floor:M(0xffffff,{roughness:.55}),
   wall:M(0xcfc8bb,{roughness:.9}),
   steel:M(0x1b1d1f,{roughness:.38,metalness:.75}),
@@ -481,9 +482,9 @@ function bank(cols,rows,parent,skip){
     if(skip&&skip(c,r))continue;
     const pivot=new THREE.Group();pivot.position.set(c*CW+.004,PL+r*RH+RH/2,.0);g.add(pivot);
     const d=box(CW-.006,RH-.006,.02,mat.locker,(CW-.006)/2,0,.01,pivot);
-    box(.05,.08,.008,mat.steel,CW/2,-.02,.024,pivot,false);box(.036,.062,.004,mat.lock,CW/2,-.02,.029,pivot,false);   // card reader
+    box(.055,.124,.008,mat.silver||mat.steel,.0725,-.113,.024,pivot,false);box(.037,.096,.004,mat.lock,.0725,-.113,.029,pivot,false);   // lock near the left edge
     const nm=new THREE.Mesh(new THREE.PlaneGeometry(.1,.05),new THREE.MeshBasicMaterial({map:numTex(++LOCKNO),transparent:true}));
-    nm.position.set(CW/2,RH/2-.09,.0215);pivot.add(nm);
+    nm.position.set(.075,RH/2-.075,.0215);pivot.add(nm);
     doors.push({pivot,c,r});
   }
   parent.add(g);return {g,doors,W};
