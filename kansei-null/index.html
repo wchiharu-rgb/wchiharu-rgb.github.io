@@ -499,7 +499,7 @@ function prismJS(pts,y0,y1,m,parent){const sh=new THREE.Shape(pts.map(p=>new THR
 const OCTC=[[-0.4371,-1.3500],[0.7871,-1.3500],[1.2250,-0.9121],[1.2250,0.9121],[0.7871,1.3500],[-0.7871,1.3500],[-1.2250,0.9121],[-1.2250,-0.5621]],OCTC2=[[-0.4330,-1.3400],[0.7830,-1.3400],[1.2150,-0.9080],[1.2150,0.9080],[0.7830,1.3400],[-0.7830,1.3400],[-1.2150,0.9080],[-1.2150,-0.5580]],OCT=[[-0.3750,-1.2000],[0.7250,-1.2000],[1.0750,-0.8500],[1.0750,0.8500],[0.7250,1.2000],[-0.7250,1.2000],[-1.0750,0.8500],[-1.0750,-0.5000]],CAR=[[0.0250,-1.2000],[0.7250,-1.2000],[1.0750,-0.8500],[1.0750,0.8500],[0.7250,1.2000],[-0.7250,1.2000],[-1.0750,0.8500],[-1.0750,-0.1000],[-0.6250,-0.1000],[-0.6250,-0.3136],[-0.1886,-0.7500],[0.0250,-0.7500]],NICHE=[[-1.0750,-0.5000],[-0.3750,-1.2000],[0.0250,-1.2000],[0.0250,-0.7500],[-0.1886,-0.7500],[-0.6250,-0.3136],[-0.6250,-0.1000],[-1.0750,-0.1000]],OCT150=[[-0.3129,-1.0500],[0.6629,-1.0500],[0.9250,-0.7879],[0.9250,0.7879],[0.6629,1.0500],[-0.6629,1.0500],[-0.9250,0.7879],[-0.9250,-0.4379]],OCT35=[[-0.3605,-1.1650],[0.7105,-1.1650],[1.0400,-0.8355],[1.0400,0.8355],[0.7105,1.1650],[-0.7105,1.1650],[-1.0400,0.8355],[-1.0400,-0.4855]];
 prismJS(OCT,0,PL,mat.locker,mon);
 prismJS(OCT35,PL,PL+.016,mat.strip,mon);
-prismJS(CAR,PL,TOP,mat.carcass,mon);
+prismJS(CAR,PL,TOP,mat.locker,mon);
 const front=bank(4,3,mon);front.g.position.set(-LX,0,HZ);
 const eastB=bank(4,3,mon);eastB.g.position.set(HX,0,LX);eastB.g.rotation.y=Math.PI/2;
 const westB=bank(2,3,mon);westB.g.position.set(-HX,0,0);westB.g.rotation.y=-Math.PI/2;
@@ -510,7 +510,7 @@ box(.24,1.5,.12,mat.steel,-.6,PL+.75,.06,north);
 const kiosk=new THREE.Mesh(new THREE.PlaneGeometry(.17,.24),new THREE.MeshBasicMaterial({map:screenTex('PAY','QR / IC'),toneMapped:false}));kiosk.position.set(-.6,1.42,.122);north.add(kiosk);
 /* amenity counter in the NW niche */
 {const turf=new THREE.MeshStandardMaterial({color:0x4f7a32,roughness:1}),dark=M(0x2a2a2a,{roughness:.6}),shelfM=M(0xa8835a,{roughness:.6});
- prismJS(NICHE,PL,.9,mat.carcass,mon);prismJS(NICHE,.9,.93,dark,mon);prismJS(NICHE,1.55,TOP,mat.carcass,mon);
+ prismJS(NICHE,PL,.9,mat.locker,mon);prismJS(NICHE,.9,.93,dark,mon);prismJS(NICHE,1.55,TOP,mat.locker,mon);
  [[-.175,-HZ,Math.PI,.40],[-HX,-.30,-Math.PI/2,.40],[-.725,-.85,-3*Math.PI/4,.99]].forEach(([cx,cz,a,L])=>{
    const u=new THREE.Group();u.position.set(cx,0,cz);u.rotation.y=a;mon.add(u);
    box(L,TOP-1.55,.012,turf,0,1.55+(TOP-1.55)/2,.004,u,false);
