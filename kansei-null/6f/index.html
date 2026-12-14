@@ -191,9 +191,12 @@ function roundedU(x0, x1, top, z, rad = 0.15) {
   const m = new THREE.Mesh(new THREE.TubeGeometry(tubePath(pts), 120, 0.026, 10, false), M.steel); return add(m, bed);
 }
 const zr = -(BY + BW - 0.03), zw = -(BY + 0.03);
-roundedU(BX0 + 0.03, BX1 - 0.03, 1.8, zr); roundedU(BX0 + 0.03, BX1 - 0.03, 1.8, zw);
+roundedU(BX0 + 0.03, BX1 - 0.03, 1.8, zr);
+// wall side: no frame above the upper deck (the built wall + cushions act as the guard)
+for (const x of [BX0 + 0.03, BX1 - 0.03]) { const g = new THREE.Mesh(new THREE.CylinderGeometry(0.026, 0.026, 1.4, 10), M.steel); g.position.set(x, 0.7, zw); add(g, bed); }
 // end top rails & mid rails
-for (const x of [BX0 + 0.03, BX1 - 0.03]) { const g = new THREE.Mesh(new THREE.CylinderGeometry(0.026, 0.026, BW - 0.06, 10), M.steel); g.rotation.x = Math.PI / 2; g.position.set(x, 1.65, -(BY + BW / 2)); add(g, bed); }
+// head/foot rails run from the room-side post to the built wall and are fixed to it
+{ const L = -0.1 - zr; for (const x of [BX0 + 0.03, BX1 - 0.03]) { const g = new THREE.Mesh(new THREE.CylinderGeometry(0.026, 0.026, L, 10), M.steel); g.rotation.x = Math.PI / 2; g.position.set(x, 1.65, (zr - 0.1) / 2); add(g, bed); } }
 // decks
 box(BL - 0.04, 0.09, BW - 0.04, M.steel, (BX0 + BX1) / 2, 0.155, -(BY + BW / 2), 0.03);
 box(BL - 0.04, 0.1, BW - 0.04, M.steel, (BX0 + BX1) / 2, 1.35, -(BY + BW / 2), 0.04);
@@ -307,7 +310,7 @@ function go(v, instant) {
   if (v === 'top') controls.target.set(...V2.t);
 }
 go('iso', true);
-if (location.hash === '#shot') document.getElementById('ui').style.display = 'none';
+if (location.hash.startsWith('#shot')) { document.getElementById('ui').style.display = 'none'; const hv = location.hash.split('-')[1]; if (hv && VIEWS[hv]) go(hv, true); }
 const views = document.getElementById('views');
 views.addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; for (const x of views.children) x.classList.toggle('on', x === b); go(b.dataset.v); });
 const tog = (id, fn) => { const b = document.getElementById(id); b.addEventListener('click', () => { b.classList.toggle('on'); fn(b.classList.contains('on')); }); };
