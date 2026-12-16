@@ -27,7 +27,15 @@ html,body{margin:0;height:100%;overflow:hidden;background:#1d2533;font-family:"H
 #lab{position:fixed;inset:0;pointer-events:none}
 #lab div{position:absolute;transform:translate(-50%,-100%);background:rgba(29,37,51,.82);color:#fff;font-size:11.5px;padding:2px 7px;border-radius:4px;white-space:nowrap}
 #load{position:fixed;inset:0;display:grid;place-items:center;color:#cfd8e6;font-size:14px}
-@media(max-width:600px){#ui{max-width:calc(100% - 24px);font-size:12px;padding:10px}#ui details:not([open]) ~ *{display:none}}
+@media(max-width:600px){
+#ui{top:auto;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom,0px));max-width:none;font-size:12px;line-height:1.5;padding:8px 10px;background:rgba(255,255,255,.9)}
+#ui h1{font-size:13px;display:inline}#ui .s{display:inline;margin-left:6px;font-size:11px}
+#ui details{max-height:32vh;overflow:auto}#ui details summary{margin-top:2px}
+#ui .row{flex-wrap:nowrap;overflow-x:auto;gap:5px;margin-top:6px;scrollbar-width:none}
+#ui button{font-size:12px;min-height:32px;padding:2px 9px;white-space:nowrap;flex:none}
+#ui .f{display:none}
+#lab div{font-size:10px;padding:1px 5px}
+}
 </style>
 </head>
 <body>
@@ -305,11 +313,13 @@ const VIEWS = {
 let anim = null;
 function go(v, instant) {
   const V2 = VIEWS[v]; const p = new THREE.Vector3(...V2.p), t = new THREE.Vector3(...V2.t);
+  if (camera.aspect < 0.8 && (v === 'iso' || v === 'top')) p.sub(t).multiplyScalar(v === 'top' ? 1.25 : 1.25).add(t);
   if (instant) { camera.position.copy(p); controls.target.copy(t); controls.update(); return; }
   anim = { p0: camera.position.clone(), t0: controls.target.clone(), p, t, k: 0 };
   if (v === 'top') controls.target.set(...V2.t);
 }
 go('iso', true);
+if (matchMedia('(max-width:600px)').matches) document.querySelector('#ui details').removeAttribute('open');
 if (location.hash.startsWith('#shot')) { document.getElementById('ui').style.display = 'none'; const hv = location.hash.split('-')[1]; if (hv && VIEWS[hv]) go(hv, true); }
 const views = document.getElementById('views');
 views.addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; for (const x of views.children) x.classList.toggle('on', x === b); go(b.dataset.v); });
@@ -318,7 +328,9 @@ tog('tCeil', (on) => { ceil.visible = on; });
 tog('tPpl', (on) => { people.visible = on; LAB.forEach((l, i) => { if (l[2]) labDivs[i].style.display = on ? '' : 'none'; }); });
 let showLab = true; tog('tLab', (on) => { showLab = on; labEl.style.display = on ? '' : 'none'; });
 tog('tNight', setNight);
-addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); });
+function fitFov() { camera.fov = camera.aspect < 0.8 ? 72 : 45; }
+fitFov(); camera.updateProjectionMatrix();
+addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; fitFov(); camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); });
 const tmp = new THREE.Vector3();
 renderer.setAnimationLoop(() => {
   if (anim) { anim.k = Math.min(1, anim.k + 0.04); const e = anim.k < 0.5 ? 2 * anim.k * anim.k : 1 - (-2 * anim.k + 2) ** 2 / 2; camera.position.lerpVectors(anim.p0, anim.p, e); controls.target.lerpVectors(anim.t0, anim.t, e); if (anim.k >= 1) anim = null; }
